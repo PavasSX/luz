@@ -1,0 +1,23 @@
+{
+  "name": "luz",
+  "productName": "Luz",
+  "version": "2.0.0",
+  "description": "Controle local da lampada",
+  "author": "Luz",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "exe": "vite build && node empacotar.cjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6"
+  }
+}

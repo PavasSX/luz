@@ -1,0 +1,17 @@
+# Confidencial: chave da lampada, credenciais da Tuya e capturas de rede
+devices.json
+tinytuya.json
+tuya-raw.json
+snapshot.json
+*.pcap
+*.pcapng
+.env*
+
+# Gerados
+.venv/
+__pycache__/
+node_modules/
+app/dist/
+app/build/
+programa/
+*.lnk
