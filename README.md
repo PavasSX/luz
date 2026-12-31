@@ -2,6 +2,10 @@
 
 App para Windows que controla uma lâmpada Tuya (protocolo 3.3) pela rede local: brilho, tom de branco, cor, cenas e atalhos globais de teclado. Feito com Electron, React e Vite.
 
+![Luz no modo branco, com a luminária acesa em 80%](docs/luz-branco.png)
+
+![Luz no modo cor, com a cena em roxo](docs/luz-cor.png)
+
 ## Obter a chave da lâmpada
 
 A lâmpada precisa estar pareada no app Smart Life ou Tuya Smart.
