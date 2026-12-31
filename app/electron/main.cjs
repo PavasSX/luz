@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isIPv4 } = require('node:net');
 const { Lamp } = require('./lamp.cjs');
+const { findLamp } = require('./discover.cjs');
 const { initial, applyDps, change, brightnessOf } = require('./state.cjs');
 const { fromKey } = require('./keys.cjs');
 
@@ -19,10 +20,12 @@ const DEFAULTS = {
 const ACTIONS = Object.keys(DEFAULTS.shortcuts);
 const IN_USE = 'Essa tecla já está em uso por outro programa.';
 const NO_ANSWER = 'Sem resposta. Confira o interruptor da parede.';
+const SEARCHING = 'Procurando a lâmpada na rede…';
 const NO_KEY = 'Falta a chave da lâmpada. Escolha o devices.json nos Ajustes.';
 
 let win, tray, lamp, config, quitting = false, capturing = false;
 let state = initial(), lastCommand = 0, settle, poll, lastToggle = 0;
+let searching = null, lastSearch = 0, checking = false;
 const errors = {};
 
 // ---------- configuracao ----------
@@ -73,9 +76,37 @@ function connectLamp() {
     // logo apos um comando a lampada ainda ecoa valores antigos
     if (Date.now() - lastCommand > 600) setState(applyDps(state, dps));
   });
-  lamp.on('offline', () => setState({ ...state, ready: false, message: NO_ANSWER }));
+  lamp.on('offline', () => {
+    setState({ ...state, ready: false, message: searching ? SEARCHING : NO_ANSWER });
+    search();
+  });
   lamp.setKeepOpen(!!win?.isVisible());
   refresh();
+}
+/** A lampada pode ter mudado de IP: procura na rede e guarda o novo. Devolve se achou. */
+function search(force = false) {
+  if (searching) return searching;
+  if (!lamp || (!force && Date.now() - lastSearch < 30000)) return Promise.resolve(false);
+  const target = lamp;
+  searching = (async () => {
+    setState({ ...state, ready: false, message: SEARCHING });
+    const ip = await findLamp({ id: target.id, key: target.key.toString('latin1') }).catch(() => null);
+    searching = null;
+    lastSearch = Date.now();
+    if (lamp !== target) return false; // os ajustes mudaram durante a busca
+    if (!ip) {
+      if (!state.ready) setState({ ...state, message: NO_ANSWER });
+      return false;
+    }
+    if (ip !== config.ip) {
+      config.ip = ip;
+      saveConfig();
+      target.setIp(ip);
+      pushSettings();
+    }
+    return target.query().then(() => true, () => false);
+  })();
+  return searching;
 }
 const refresh = () => lamp?.query().catch(() => {});
 function command(patch) {
@@ -97,7 +128,9 @@ async function runShortcut(action) {
     if (held) return;
   }
   if (Date.now() - lastCommand > 1500) {
-    try { await lamp.query(); } catch { return; }
+    if (checking) return; // toques repetidos durante a espera nao se acumulam
+    checking = true;
+    try { await lamp.query(); } catch { if (!(await search(true))) return; } finally { checking = false; }
   }
   if (action === 'toggle') command({ on: !state.on });
   else command({ brightness: brightnessOf(state) + (action === 'brighter' ? 10 : -10) });

@@ -181,4 +181,4 @@ class Lamp extends EventEmitter {
   }
 }
 
-module.exports = { Lamp, encode, readFrames, decodePayload, crc32 };
+module.exports = { Lamp, PORT, encode, readFrames, decodePayload, crc32 };

@@ -23,4 +23,4 @@ npm start        # abre o app
 npm run exe      # gera ..\programa\Luz.exe
 ```
 
-Informe o IP da lâmpada nos Ajustes. O PC precisa estar na mesma rede que ela.
+O PC precisa estar na mesma rede que a lâmpada. Se ela não responder no IP salvo, o app a procura na rede e guarda o IP novo; também dá para informá-lo nos Ajustes.
